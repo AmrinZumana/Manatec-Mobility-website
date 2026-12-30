@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Live fleet tracking route map with moving vehicle marker">
+  <defs>
+    <linearGradient id="route" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0b2f4a" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- map grid -->
+  <g stroke="#06b6d4" stroke-width="1.5" opacity="0.18">
+    <path d="M0 90 H1200 M0 225 H1200 M0 360 H1200 M0 495 H1200"/>
+    <path d="M120 0 V675 M360 0 V675 M600 0 V675 M840 0 V675 M1080 0 V675"/>
+    <path d="M0 630 Q300 560 600 620 T1200 560" fill="none" stroke-width="3"/>
+    <path d="M0 40 Q400 120 800 60 T1200 120" fill="none" stroke-width="3"/>
+  </g>
+
+  <!-- landmass hint -->
+  <path d="M60 620 Q220 480 420 560 T820 500 Q1020 440 1160 520 L1160 640 L60 640 Z"
+        fill="#0b2f4a" opacity="0.08"/>
+
+  <!-- live route -->
+  <path d="M140 540 C320 430 470 570 640 450 S900 260 1080 300"
+        fill="none" stroke="url(#route)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M140 540 C320 430 470 570 640 450 S900 260 1080 300"
+        fill="none" stroke="#e6f9ff" stroke-width="3" stroke-dasharray="4 26" stroke-linecap="round" opacity="0.85"/>
+
+  <!-- tracked waypoints -->
+  <g fill="#ffffff" stroke="#0b2f4a" stroke-width="5">
+    <circle cx="140" cy="540" r="12"/>
+    <circle cx="470" cy="522" r="10"/>
+    <circle cx="760" cy="326" r="10"/>
+  </g>
+  <g fill="none" stroke="#06b6d4" stroke-width="3" opacity="0.6">
+    <circle cx="470" cy="522" r="20"/>
+    <circle cx="760" cy="326" r="20"/>
+  </g>
+
+  <!-- live vehicle marker (top view truck) -->
+  <g transform="translate(1080 300) rotate(18)">
+    <rect x="-52" y="-30" width="86" height="60" rx="10" fill="#0b2f4a" stroke="#06b6d4" stroke-width="6"/>
+    <rect x="34" y="-34" width="40" height="68" rx="12" fill="#06b6d4" stroke="#0b2f4a" stroke-width="6"/>
+    <line x1="42" y1="-16" x2="66" y2="-16" stroke="#0b2f4a" stroke-width="5"/>
+    <line x1="42" y1="16" x2="66" y2="16" stroke="#0b2f4a" stroke-width="5"/>
+    <circle cx="-36" cy="-22" r="6" fill="#e6f9ff"/>
+    <circle cx="-36" cy="22" r="6" fill="#e6f9ff"/>
+  </g>
+  <!-- GPS signal arcs -->
+  <g fill="none" stroke="#06b6d4" stroke-width="5" stroke-linecap="round">
+    <path d="M1130 258 Q1160 210 1190 258" opacity="0.9"/>
+    <path d="M1146 234 Q1174 172 1200 214" opacity="0.55"/>
+  </g>
+
+  <!-- destination pin -->
+  <g transform="translate(640 450)">
+    <path d="M0 44 C-22 12 -30 -6 -30 -22 A30 30 0 1 1 30 -22 C30 -6 22 12 0 44 Z" fill="#06b6d4" stroke="#0b2f4a" stroke-width="6"/>
+    <circle cx="0" cy="-22" r="10" fill="#0b2f4a"/>
+  </g>
+
+  <!-- trail behind the marker -->
+  <g stroke="#06b6d4" stroke-linecap="round" fill="none">
+    <path d="M980 330 Q940 348 896 352" stroke-width="6" opacity="0.5"/>
+    <path d="M960 292 Q924 300 892 296" stroke-width="4" opacity="0.35"/>
+  </g>
+</svg>

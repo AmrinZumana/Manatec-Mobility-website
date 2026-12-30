@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Tyre pressure monitoring sensor transmitting pressure readings from a commercial vehicle wheel">
+  <!-- tyre -->
+  <g transform="translate(400 340)">
+    <circle r="228" fill="none" stroke="#0b2f4a" stroke-width="24"/>
+    <g stroke="#0b2f4a" stroke-width="7" stroke-linecap="round">
+      <line x1="0" y1="-200" x2="0" y2="-248"/>
+      <line x1="141" y1="-141" x2="175" y2="-175"/>
+      <line x1="200" y1="0" x2="248" y2="0"/>
+      <line x1="141" y1="141" x2="175" y2="175"/>
+      <line x1="0" y1="200" x2="0" y2="248"/>
+      <line x1="-141" y1="141" x2="-175" y2="175"/>
+      <line x1="-200" y1="0" x2="-248" y2="0"/>
+      <line x1="-141" y1="-141" x2="-175" y2="-175"/>
+      <line x1="100" y1="-173" x2="124" y2="-215"/>
+      <line x1="-100" y1="-173" x2="-124" y2="-215"/>
+      <line x1="100" y1="173" x2="124" y2="215"/>
+      <line x1="-100" y1="173" x2="-124" y2="215"/>
+    </g>
+    <circle r="118" fill="#0b2f4a" fill-opacity="0.10" stroke="#06b6d4" stroke-width="9"/>
+    <circle r="44" fill="#06b6d4" fill-opacity="0.9" stroke="#0b2f4a" stroke-width="6"/>
+    <g fill="#0b2f4a">
+      <circle cx="62" cy="0" r="7"/>
+      <circle cx="19" cy="59" r="7"/>
+      <circle cx="-50" cy="36" r="7"/>
+      <circle cx="-50" cy="-36" r="7"/>
+      <circle cx="19" cy="-59" r="7"/>
+    </g>
+    <!-- valve stem to sensor -->
+    <path d="M60 104 L112 178" stroke="#0b2f4a" stroke-width="10" fill="none"/>
+  </g>
+
+  <!-- sensor unit -->
+  <g transform="translate(528 520)">
+    <rect x="-42" y="-30" width="84" height="60" rx="12" fill="#0b2f4a" fill-opacity="0.12" stroke="#06b6d4" stroke-width="7"/>
+    <circle cx="0" cy="0" r="9" fill="#06b6d4"/>
+    <line x1="-24" y1="-12" x2="-24" y2="12" stroke="#0b2f4a" stroke-width="5"/>
+    <line x1="24" y1="-12" x2="24" y2="12" stroke="#0b2f4a" stroke-width="5"/>
+  </g>
+
+  <!-- telemetry waves -->
+  <g fill="none" stroke="#06b6d4" stroke-width="7" stroke-linecap="round">
+    <path d="M606 470 Q660 400 714 470" opacity="0.95"/>
+    <path d="M646 428 Q716 316 786 400" opacity="0.6"/>
+    <path d="M690 380 Q780 220 870 330" opacity="0.35"/>
+  </g>
+
+  <!-- pressure dial -->
+  <g transform="translate(930 330)">
+    <circle r="152" fill="#0b2f4a" fill-opacity="0.10" stroke="#0b2f4a" stroke-width="12"/>
+    <circle r="120" fill="none" stroke="#06b6d4" stroke-width="3" opacity="0.5"/>
+    <path d="M-108 62 A126 126 0 1 1 108 62" fill="none" stroke="#06b6d4" stroke-width="8" stroke-linecap="round"/>
+    <g stroke="#0b2f4a" stroke-width="6" stroke-linecap="round">
+      <line x1="0" y1="-126" x2="0" y2="-104"/>
+      <line x1="89" y1="-89" x2="74" y2="-74"/>
+      <line x1="126" y1="0" x2="104" y2="0"/>
+      <line x1="89" y1="89" x2="74" y2="74"/>
+      <line x1="-89" y1="89" x2="-74" y2="74"/>
+      <line x1="-126" y1="0" x2="-104" y2="0"/>
+    </g>
+    <!-- needle at high pressure -->
+    <line x1="-30" y1="18" x2="88" y2="-58" stroke="#06b6d4" stroke-width="10" stroke-linecap="round"/>
+    <circle r="18" fill="#0b2f4a" stroke="#06b6d4" stroke-width="6"/>
+    <!-- digital readout -->
+    <rect x="-64" y="72" width="128" height="46" rx="8" fill="#0b2f4a" fill-opacity="0.85"/>
+    <text x="0" y="106" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="30"
+          font-weight="700" fill="#22d3ee">102 PSI</text>
+  </g>
+
+  <!-- temperature alert badge -->
+  <g transform="translate(930 560)">
+    <path d="M0 -34 L34 26 H-34 Z" fill="#0b2f4a" stroke="#06b6d4" stroke-width="6" stroke-linejoin="round"/>
+    <line x1="0" y1="-12" x2="0" y2="10" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="0" cy="19" r="3.5" fill="#22d3ee"/>
+  </g>
+</svg>

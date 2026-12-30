@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a1628"/>
+      <stop offset="100%" stop-color="#0d2240"/>
+    </linearGradient>
+    <radialGradient id="alertGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="800" height="480" fill="url(#bg)"/>
+
+  <!-- Bell icon large centre -->
+  <g transform="translate(220,240)" filter="url(#glow)" opacity="0.9">
+    <circle cx="0" cy="0" r="90" fill="#1a0d0d"/>
+    <circle cx="0" cy="0" r="90" fill="url(#alertGlow)"/>
+    <!-- Bell shape -->
+    <path d="M0 -65 C-5 -65 -8 -60 -8 -55 C-32 -50 -50 -32 -50 -8 L-50 20 L-60 32 L60 32 L50 20 L50 -8 C50 -32 32 -50 8 -55 C8 -60 5 -65 0 -65Z" fill="#ef4444" opacity="0.9"/>
+    <path d="M-14 32 Q-14 46 0 46 Q14 46 14 32Z" fill="#ef4444"/>
+    <!-- Pulse rings -->
+    <circle cx="0" cy="0" r="90" fill="none" stroke="#ef4444" stroke-width="2" opacity="0.4"/>
+    <circle cx="0" cy="0" r="110" fill="none" stroke="#ef4444" stroke-width="1" opacity="0.2"/>
+    <circle cx="0" cy="0" r="130" fill="none" stroke="#ef4444" stroke-width="1" opacity="0.1"/>
+  </g>
+
+  <!-- Alert notifications panel -->
+  <rect x="360" y="40" width="400" height="400" rx="14" fill="#0d1f35"/>
+
+  <text x="560" y="70" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#94a3b8" letter-spacing="2">ALERT NOTIFICATIONS</text>
+
+  <!-- Alert items -->
+  <g transform="translate(375,85)">
+    <!-- Critical alert -->
+    <rect x="0" y="0" width="370" height="64" rx="10" fill="#1a0d0d"/>
+    <rect x="0" y="0" width="5" height="64" rx="2" fill="#ef4444"/>
+    <text x="20" y="20" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ef4444">🚨  CRITICAL  —  TN 09 CD 4521</text>
+    <text x="20" y="37" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Rear-left tyre pressure critically low (22 PSI)</text>
+    <text x="20" y="52" font-family="system-ui,sans-serif" font-size="9" fill="#64748b">Today  09:14 AM  •  SMS + Email sent</text>
+
+    <!-- Warning alert -->
+    <rect x="0" y="74" width="370" height="64" rx="10" fill="#1a1300"/>
+    <rect x="0" y="74" width="5" height="64" rx="2" fill="#f59e0b"/>
+    <text x="20" y="94" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#f59e0b">⚠  WARNING  —  MH 12 AB 7832</text>
+    <text x="20" y="111" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Speed exceeded threshold: 112 km/h</text>
+    <text x="20" y="126" font-family="system-ui,sans-serif" font-size="9" fill="#64748b">Today  08:52 AM  •  Push notification sent</text>
+
+    <!-- Info alert -->
+    <rect x="0" y="148" width="370" height="64" rx="10" fill="#0d1f35"/>
+    <rect x="0" y="148" width="5" height="64" rx="2" fill="#06b6d4"/>
+    <text x="20" y="168" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#06b6d4">ℹ  INFO  —  KA 05 MN 1190</text>
+    <text x="20" y="185" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Vehicle exited geo-fence: Bangalore Zone A</text>
+    <text x="20" y="200" font-family="system-ui,sans-serif" font-size="9" fill="#64748b">Today  08:31 AM  •  Email sent</text>
+
+    <!-- Warning alert 2 -->
+    <rect x="0" y="222" width="370" height="64" rx="10" fill="#1a1300"/>
+    <rect x="0" y="222" width="5" height="64" rx="2" fill="#f59e0b"/>
+    <text x="20" y="242" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#f59e0b">⚠  WARNING  —  GJ 01 XY 3310</text>
+    <text x="20" y="259" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Engine temperature above limit: 105°C</text>
+    <text x="20" y="274" font-family="system-ui,sans-serif" font-size="9" fill="#64748b">Today  08:05 AM  •  SMS + Email sent</text>
+
+    <!-- Info alert 2 -->
+    <rect x="0" y="296" width="370" height="64" rx="10" fill="#0d1f35"/>
+    <rect x="0" y="296" width="5" height="64" rx="2" fill="#34C759"/>
+    <text x="20" y="316" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#34C759">✓  RESOLVED  —  DL 2C AB 5543</text>
+    <text x="20" y="333" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Tyre pressure restored to normal range</text>
+    <text x="20" y="348" font-family="system-ui,sans-serif" font-size="9" fill="#64748b">Today  07:48 AM  •  Acknowledged</text>
+  </g>
+
+  <!-- Channel icons -->
+  <g transform="translate(60,350)">
+    <rect x="0" y="0" width="260" height="60" rx="10" fill="#0d1f35"/>
+    <text x="130" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">Delivery Channels</text>
+    <rect x="12" y="28" width="68" height="22" rx="6" fill="#06b6d4" opacity="0.15"/>
+    <text x="46" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#06b6d4">📧 Email</text>
+    <rect x="92" y="28" width="68" height="22" rx="6" fill="#06b6d4" opacity="0.15"/>
+    <text x="126" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#06b6d4">📱 SMS</text>
+    <rect x="172" y="28" width="78" height="22" rx="6" fill="#06b6d4" opacity="0.15"/>
+    <text x="211" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="600" fill="#06b6d4">🔔 Push</text>
+  </g>
+
+  <!-- Title -->
+  <text x="400" y="466" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#94a3b8" letter-spacing="2">REAL-TIME ALERTS</text>
+</svg>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 500" width="700" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a1628"/>
+      <stop offset="100%" stop-color="#0d2240"/>
+    </linearGradient>
+    <linearGradient id="savingsBar" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#34C759"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="700" height="500" fill="url(#bg)"/>
+
+  <!-- Left panel: savings chart -->
+  <rect x="40" y="30" width="360" height="300" rx="14" fill="#0d1f35"/>
+  <text x="60" y="58" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#e2e8f0">Monthly Cost Savings (₹ Lakh)</text>
+  <text x="60" y="72" font-family="system-ui,sans-serif" font-size="9" fill="#64748b">With Manatec Mobility monitoring</text>
+
+  <!-- Y axis labels -->
+  <text x="58" y="102" text-anchor="end" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">5</text>
+  <text x="58" y="140" text-anchor="end" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">4</text>
+  <text x="58" y="178" text-anchor="end" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">3</text>
+  <text x="58" y="216" text-anchor="end" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">2</text>
+  <text x="58" y="254" text-anchor="end" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">1</text>
+  <line x1="64" y1="90" x2="380" y2="90" stroke="#1a3a5c" stroke-width="1"/>
+  <line x1="64" y1="130" x2="380" y2="130" stroke="#1a3a5c" stroke-width="1"/>
+  <line x1="64" y1="170" x2="380" y2="170" stroke="#1a3a5c" stroke-width="1"/>
+  <line x1="64" y1="210" x2="380" y2="210" stroke="#1a3a5c" stroke-width="1"/>
+  <line x1="64" y1="250" x2="380" y2="250" stroke="#1a3a5c" stroke-width="1"/>
+  <line x1="64" y1="290" x2="380" y2="290" stroke="#1a3a5c" stroke-width="1"/>
+
+  <!-- Trend line -->
+  <polyline points="80,250 115,220 150,210 185,185 220,170 255,145 290,130 325,105 360,92" stroke="url(#savingsBar)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+
+  <!-- Dots on trend -->
+  <circle cx="80" cy="250" r="4" fill="#06b6d4"/>
+  <circle cx="150" cy="210" r="4" fill="#06b6d4"/>
+  <circle cx="220" cy="170" r="4" fill="#06b6d4"/>
+  <circle cx="290" cy="130" r="4" fill="#34C759"/>
+  <circle cx="360" cy="92" r="6" fill="#34C759" filter="url(#glow)"/>
+  <text x="360" y="82" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#34C759">₹4.8L</text>
+
+  <!-- Month labels -->
+  <text x="80" y="305" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">Jan</text>
+  <text x="150" y="305" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">Mar</text>
+  <text x="220" y="305" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">May</text>
+  <text x="290" y="305" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">Jul</text>
+  <text x="360" y="305" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#34C759">Aug</text>
+
+  <!-- Right panel: KPIs -->
+  <rect x="420" y="30" width="240" height="300" rx="14" fill="#0d1f35"/>
+  <text x="440" y="58" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#e2e8f0">Cost Reduction</text>
+
+  <g transform="translate(432,70)">
+    <rect x="0" y="0" width="216" height="58" rx="10" fill="#0a1628"/>
+    <rect x="0" y="0" width="4" height="58" rx="2" fill="#34C759"/>
+    <text x="16" y="20" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">Fuel Savings</text>
+    <text x="16" y="44" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="#34C759">8.4%</text>
+    <text x="16" y="54" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">per vehicle per month</text>
+
+    <rect x="0" y="68" width="216" height="58" rx="10" fill="#0a1628"/>
+    <rect x="0" y="68" width="4" height="58" rx="2" fill="#06b6d4"/>
+    <text x="16" y="88" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">Tyre Replacement Cost</text>
+    <text x="16" y="112" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="#06b6d4">↓ 23%</text>
+    <text x="16" y="122" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">fewer blow-out incidents</text>
+
+    <rect x="0" y="136" width="216" height="58" rx="10" fill="#0a1628"/>
+    <rect x="0" y="136" width="4" height="58" rx="2" fill="#f59e0b"/>
+    <text x="16" y="156" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">Idle Time Reduction</text>
+    <text x="16" y="180" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="#f59e0b">↓ 31%</text>
+    <text x="16" y="190" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">less unproductive idle hours</text>
+
+    <rect x="0" y="204" width="216" height="58" rx="10" fill="#0a1628"/>
+    <rect x="0" y="204" width="4" height="58" rx="2" fill="#34C759"/>
+    <text x="16" y="224" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">Maintenance Costs</text>
+    <text x="16" y="248" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="#34C759">↓ 18%</text>
+    <text x="16" y="258" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">predictive alerts prevent damage</text>
+  </g>
+
+  <!-- Bottom panel -->
+  <g transform="translate(40,350)">
+    <rect x="0" y="0" width="620" height="80" rx="12" fill="#0d1f35"/>
+    <text x="24" y="24" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#e2e8f0">TPMS Monitoring</text>
+    <text x="24" y="42" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Live pressure and temperature data prevents premature tyre wear and costly roadside failures</text>
+
+    <!-- Tyre icons with pressure -->
+    <g transform="translate(24,52)">
+      <circle cx="12" cy="12" r="12" fill="#0a1628" stroke="#06b6d4" stroke-width="1.5"/>
+      <text x="12" y="16" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="700" fill="#06b6d4">36 PSI</text>
+      <circle cx="52" cy="12" r="12" fill="#0a1628" stroke="#06b6d4" stroke-width="1.5"/>
+      <text x="52" y="16" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="700" fill="#06b6d4">35 PSI</text>
+      <circle cx="92" cy="12" r="12" fill="#0a1628" stroke="#ef4444" stroke-width="1.5"/>
+      <text x="92" y="16" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="700" fill="#ef4444">22 PSI</text>
+      <circle cx="132" cy="12" r="12" fill="#0a1628" stroke="#06b6d4" stroke-width="1.5"/>
+      <text x="132" y="16" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="700" fill="#06b6d4">37 PSI</text>
+    </g>
+    <text x="208" y="68" font-family="system-ui,sans-serif" font-size="9" fill="#ef4444">⚠ Alert sent for low pressure — prevented ₹18,000 tyre damage</text>
+  </g>
+
+  <text x="350" y="470" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#94a3b8" letter-spacing="2">MAXIMIZED COST EFFICIENCY</text>
+</svg>

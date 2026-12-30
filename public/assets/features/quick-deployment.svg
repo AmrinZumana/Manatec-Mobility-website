@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 500" width="700" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a1628"/>
+      <stop offset="100%" stop-color="#0d2240"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="700" height="500" fill="url(#bg)"/>
+
+  <!-- Timeline / steps -->
+  <!-- Step 1 -->
+  <rect x="40" y="60" width="180" height="130" rx="14" fill="#0d1f35"/>
+  <circle cx="130" cy="30" r="18" fill="#06b6d4" filter="url(#glow)"/>
+  <text x="130" y="36" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#081018">1</text>
+  <!-- Sensor icon -->
+  <g transform="translate(80,78)">
+    <rect x="10" y="0" width="40" height="30" rx="5" fill="#0a1628" stroke="#06b6d4" stroke-width="1.5"/>
+    <rect x="10" y="0" width="16" height="30" rx="3" fill="#091e35"/>
+    <circle cx="30" cy="40" r="10" fill="#0a1628" stroke="#06b6d4" stroke-width="1.5"/>
+    <circle cx="30" cy="40" r="5" fill="#06b6d4"/>
+    <text x="30" y="68" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#64748b">TPMS Sensor</text>
+  </g>
+  <text x="130" y="162" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">Install Sensors</text>
+  <text x="130" y="176" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#94a3b8">Clip-on valve-stem</text>
+
+  <!-- Arrow -->
+  <path d="M228 120 L262 120" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="245" y="112" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#06b6d4">5 min</text>
+  <line x1="228" y1="120" x2="262" y2="120" stroke="#06b6d4" stroke-width="2"/>
+  <polygon points="262,115 272,120 262,125" fill="#06b6d4"/>
+
+  <!-- Step 2 -->
+  <rect x="275" y="60" width="150" height="130" rx="14" fill="#0d1f35"/>
+  <circle cx="350" cy="30" r="18" fill="#06b6d4" filter="url(#glow)"/>
+  <text x="350" y="36" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#081018">2</text>
+  <!-- Phone/app icon -->
+  <g transform="translate(315,76)">
+    <rect x="10" y="0" width="50" height="80" rx="8" fill="#0a1628" stroke="#06b6d4" stroke-width="1.5"/>
+    <rect x="16" y="10" width="38" height="52" rx="3" fill="#091e35"/>
+    <!-- App screen showing gauges -->
+    <text x="35" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#06b6d4">36PSI</text>
+    <text x="35" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#34C759">OK</text>
+    <circle cx="35" cy="58" r="4" fill="#06b6d4"/>
+  </g>
+  <text x="350" y="162" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">Configure App</text>
+  <text x="350" y="176" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#94a3b8">TyreMate mobile setup</text>
+
+  <!-- Arrow -->
+  <line x1="434" y1="120" x2="468" y2="120" stroke="#06b6d4" stroke-width="2"/>
+  <polygon points="468,115 478,120 468,125" fill="#06b6d4"/>
+  <text x="451" y="112" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#06b6d4">2 min</text>
+
+  <!-- Step 3 -->
+  <rect x="482" y="60" width="178" height="130" rx="14" fill="#0d1f35"/>
+  <circle cx="571" cy="30" r="18" fill="#34C759" filter="url(#glow)"/>
+  <text x="571" y="36" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#081018">3</text>
+  <!-- Dashboard icon -->
+  <g transform="translate(528,76)">
+    <rect x="0" y="0" width="86" height="60" rx="8" fill="#0a1628" stroke="#34C759" stroke-width="1.5"/>
+    <rect x="6" y="6" width="74" height="38" rx="4" fill="#091e35"/>
+    <!-- Mini map/route on screen -->
+    <path d="M12 30 Q30 20 50 24 Q66 28 74 18" stroke="#06b6d4" stroke-width="2" fill="none"/>
+    <circle cx="50" cy="24" r="4" fill="#34C759"/>
+    <text x="43" y="52" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#34C759">Tracking Live</text>
+  </g>
+  <text x="571" y="162" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">Start Tracking</text>
+  <text x="571" y="176" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#94a3b8">Instant fleet visibility</text>
+
+  <!-- Total time badge -->
+  <rect x="40" y="220" width="260" height="80" rx="14" fill="#0d1f35"/>
+  <text x="60" y="246" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">Total Setup Time</text>
+  <text x="60" y="286" font-family="system-ui,sans-serif" font-size="48" font-weight="900" fill="#34C759" filter="url(#glow)">&lt; 15 min</text>
+
+  <!-- Benefits list -->
+  <rect x="320" y="220" width="340" height="180" rx="14" fill="#0d1f35"/>
+  <text x="344" y="248" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#e2e8f0">Why Quick Deployment Matters</text>
+  <g transform="translate(336,260)">
+    <circle cx="8" cy="8" r="4" fill="#34C759"/>
+    <text x="20" y="12" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">No complex wiring or vehicle downtime</text>
+    <circle cx="8" cy="32" r="4" fill="#34C759"/>
+    <text x="20" y="36" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Works on all vehicle types — cars to HCVs</text>
+    <circle cx="8" cy="56" r="4" fill="#34C759"/>
+    <text x="20" y="60" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Bluetooth pairing via TyreMate app</text>
+    <circle cx="8" cy="80" r="4" fill="#34C759"/>
+    <text x="20" y="84" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Immediate pressure and temperature data</text>
+    <circle cx="8" cy="104" r="4" fill="#34C759"/>
+    <text x="20" y="108" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">Fleet online from day one</text>
+  </g>
+
+  <!-- Bottom speed bar -->
+  <rect x="40" y="320" width="260" height="80" rx="14" fill="#0d1f35"/>
+  <text x="60" y="346" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">Vehicles per hour (team install)</text>
+  <text x="60" y="386" font-family="system-ui,sans-serif" font-size="40" font-weight="900" fill="#06b6d4" filter="url(#glow)">4–6</text>
+
+  <text x="350" y="470" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#94a3b8" letter-spacing="2">QUICK DEPLOYMENT</text>
+</svg>

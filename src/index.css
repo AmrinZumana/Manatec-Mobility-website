@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --mm-primary: #5eb1d4;
+  --mm-primary-hover: #7ec0dd;
+  --mm-portal-accent: #3c91e6;
+  --mm-portal-soft: #98d2eb;
+  --mm-dark: #282828;
+  --mm-footer: #0f0f0f;
+}
+
+@layer base {
+  body {
+    font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+    background-color: #f4f7fa;
+    color: #1e293b;
+  }
+
+  .dark body {
+    background-color: #0b1016;
+    color: #e2e8f0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Raleway', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Poppins', 'Raleway', system-ui, sans-serif;
+}
+
+.section-heading::after {
+  content: '';
+  display: block;
+  width: 52px;
+  height: 3px;
+  background-color: var(--mm-primary);
+  margin-top: 12px;
+  border-radius: 9999px;
+}
+
+.section-heading-center::after {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Smooth circular View Transition for AnimatedThemeToggler */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

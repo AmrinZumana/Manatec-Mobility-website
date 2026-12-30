@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 500" width="700" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a1628"/>
+      <stop offset="100%" stop-color="#0d2240"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="700" height="500" fill="url(#bg)"/>
+
+  <!-- Central 24/7 badge -->
+  <circle cx="350" cy="175" r="90" fill="#0d1f35"/>
+  <circle cx="350" cy="175" r="90" stroke="#06b6d4" stroke-width="2" fill="none" opacity="0.5"/>
+  <circle cx="350" cy="175" r="110" stroke="#06b6d4" stroke-width="1" fill="none" opacity="0.2" filter="url(#glow)"/>
+  <text x="350" y="156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="48" font-weight="900" fill="#06b6d4" filter="url(#glow)">24/7</text>
+  <text x="350" y="182" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">LIVE MONITORING</text>
+  <text x="350" y="200" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">Vehicles tracked in real-time</text>
+
+  <!-- Uptime arc -->
+  <path d="M270 175 A80 80 0 1 1 350 95" fill="none" stroke="#06b6d4" stroke-width="6" stroke-linecap="round" opacity="0.3"/>
+
+  <!-- KPI strip -->
+  <g transform="translate(40,310)">
+    <rect x="0" y="0" width="185" height="80" rx="12" fill="#0d1f35"/>
+    <text x="20" y="24" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">Breakdowns Prevented</text>
+    <text x="20" y="58" font-family="system-ui,sans-serif" font-size="36" font-weight="800" fill="#34C759" filter="url(#glow)">↓ 42%</text>
+    <text x="20" y="72" font-family="system-ui,sans-serif" font-size="9" fill="#94a3b8">compared to no-monitoring fleet</text>
+
+    <rect x="200" y="0" width="185" height="80" rx="12" fill="#0d1f35"/>
+    <text x="220" y="24" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">Fleet Uptime</text>
+    <text x="220" y="58" font-family="system-ui,sans-serif" font-size="36" font-weight="800" fill="#06b6d4" filter="url(#glow)">98.3%</text>
+    <text x="220" y="72" font-family="system-ui,sans-serif" font-size="9" fill="#94a3b8">monthly average</text>
+
+    <rect x="400" y="0" width="260" height="80" rx="12" fill="#0d1f35"/>
+    <text x="420" y="24" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">Coordination Incidents</text>
+    <text x="420" y="58" font-family="system-ui,sans-serif" font-size="36" font-weight="800" fill="#34C759" filter="url(#glow)">↓ 60%</text>
+    <text x="420" y="72" font-family="system-ui,sans-serif" font-size="9" fill="#94a3b8">fewer dispatching errors</text>
+  </g>
+
+  <!-- Mini live feed -->
+  <g transform="translate(40,180)">
+    <rect x="0" y="0" width="240" height="110" rx="12" fill="#0d1f35"/>
+    <text x="16" y="20" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#94a3b8">Live Events</text>
+    <rect x="0" y="0" width="4" height="110" rx="2" fill="#06b6d4"/>
+    <text x="16" y="40" font-family="system-ui,sans-serif" font-size="10" fill="#34C759">09:14  TN 09 CD 4521 — Route OK</text>
+    <text x="16" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#f59e0b">09:12  KA 05 MN 1190 — Idle 10m</text>
+    <text x="16" y="76" font-family="system-ui,sans-serif" font-size="10" fill="#34C759">09:08  MH 12 AB 7832 — On schedule</text>
+    <text x="16" y="94" font-family="system-ui,sans-serif" font-size="10" fill="#ef4444">09:03  GJ 01 XY 3310 — TPMS Alert</text>
+  </g>
+
+  <!-- Mini map -->
+  <g transform="translate(422,180)">
+    <rect x="0" y="0" width="238" height="110" rx="12" fill="#0d1f35"/>
+    <rect x="12" y="12" width="214" height="86" rx="8" fill="#091e35"/>
+    <!-- grid -->
+    <line x1="12" y1="55" x2="226" y2="55" stroke="#1a3a5c" stroke-width="1"/>
+    <line x1="119" y1="12" x2="119" y2="98" stroke="#1a3a5c" stroke-width="1"/>
+    <!-- route -->
+    <path d="M30 80 Q80 60 119 55 Q160 50 200 35" stroke="#06b6d4" stroke-width="2" fill="none" stroke-dasharray="6,3"/>
+    <!-- vehicles -->
+    <circle cx="85" cy="62" r="5" fill="#34C759"/>
+    <circle cx="140" cy="52" r="5" fill="#34C759"/>
+    <circle cx="185" cy="40" r="5" fill="#f59e0b"/>
+    <text x="119" y="8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#64748b">Fleet Map View</text>
+  </g>
+
+  <text x="350" y="470" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#94a3b8" letter-spacing="2">INCREASED OPERATIONAL EFFICIENCY</text>
+</svg>

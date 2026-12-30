@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Geo-fence virtual perimeter drawn on a fleet tracking map">
+  <!-- map grid -->
+  <g stroke="#06b6d4" stroke-width="1.5" opacity="0.18">
+    <path d="M0 112 H1200 M0 270 H1200 M0 428 H1200 M0 586 H1200"/>
+    <path d="M150 0 V675 M375 0 V675 M600 0 V675 M825 0 V675 M1050 0 V675"/>
+    <path d="M0 640 Q360 570 720 630 T1200 580" fill="none" stroke-width="3"/>
+    <path d="M0 60 Q400 130 800 70 T1200 140" fill="none" stroke-width="3"/>
+  </g>
+
+  <!-- geo-fence perimeter -->
+  <path d="M330 180 L880 120 L1050 330 L860 560 L380 540 L230 380 Z"
+        fill="#06b6d4" fill-opacity="0.06" stroke="#06b6d4" stroke-width="7"
+        stroke-dasharray="20 16" stroke-linejoin="round"/>
+
+  <!-- fence vertices -->
+  <g fill="#ffffff" stroke="#0b2f4a" stroke-width="6">
+    <rect x="316" y="166" width="28" height="28" rx="6"/>
+    <rect x="866" y="106" width="28" height="28" rx="6"/>
+    <rect x="1036" y="316" width="28" height="28" rx="6"/>
+    <rect x="846" y="546" width="28" height="28" rx="6"/>
+    <rect x="366" y="526" width="28" height="28" rx="6"/>
+    <rect x="216" y="366" width="28" height="28" rx="6"/>
+  </g>
+
+  <!-- asset route crossing the zone -->
+  <path d="M120 500 Q300 430 420 400 T760 330 Q900 300 1060 210"
+        fill="none" stroke="#0b2f4a" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+  <g fill="#0b2f4a">
+    <circle cx="300" cy="440" r="8"/>
+    <circle cx="600" cy="362" r="8"/>
+  </g>
+
+  <!-- vehicle inside the fence -->
+  <g transform="translate(620 350)">
+    <circle r="58" fill="none" stroke="#06b6d4" stroke-width="4" opacity="0.5"/>
+    <circle r="86" fill="none" stroke="#06b6d4" stroke-width="2.5" opacity="0.25"/>
+    <rect x="-46" y="-26" width="70" height="52" rx="9" fill="#0b2f4a" stroke="#06b6d4" stroke-width="5"/>
+    <rect x="28" y="-30" width="34" height="60" rx="10" fill="#06b6d4" stroke="#0b2f4a" stroke-width="5"/>
+  </g>
+
+  <!-- entry / exit alert markers -->
+  <g stroke-linejoin="round">
+    <path d="M420 400 L454 456 H386 Z" fill="#0b2f4a" stroke="#06b6d4" stroke-width="6"/>
+    <line x1="420" y1="422" x2="420" y2="440" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="420" cy="448" r="3.5" fill="#22d3ee"/>
+  </g>
+
+  <!-- landmark pin -->
+  <g transform="translate(860 560)">
+    <path d="M0 40 C-18 12 -26 -4 -26 -18 A26 26 0 1 1 26 -18 C26 -4 18 12 0 40 Z"
+          fill="#06b6d4" stroke="#0b2f4a" stroke-width="5"/>
+    <circle cx="0" cy="-18" r="9" fill="#0b2f4a"/>
+  </g>
+</svg>

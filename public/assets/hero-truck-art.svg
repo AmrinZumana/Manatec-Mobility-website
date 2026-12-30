@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" role="img" aria-label="Blue line-art delivery box truck with motion speed trails">
+  <defs>
+    <linearGradient id="trailRight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#06b6d4" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#06b6d4" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#06b6d4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="trailLeft" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#06b6d4" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#06b6d4" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#06b6d4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bodyShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b2f4a" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#0b2f4a" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="700" cy="660" rx="330" ry="14" fill="#0b2f4a" opacity="0.12"/>
+
+  <!-- ══ SPEED TRAILS ══ -->
+  <g stroke-linecap="round">
+    <!-- behind the truck -->
+    <line x1="1015" y1="255" x2="1310" y2="255" stroke="url(#trailRight)" stroke-width="7"/>
+    <line x1="1015" y1="300" x2="1360" y2="300" stroke="url(#trailRight)" stroke-width="10"/>
+    <line x1="1015" y1="345" x2="1265" y2="345" stroke="url(#trailRight)" stroke-width="8"/>
+    <line x1="1015" y1="395" x2="1320" y2="395" stroke="url(#trailRight)" stroke-width="6"/>
+    <line x1="1015" y1="438" x2="1210" y2="438" stroke="url(#trailRight)" stroke-width="5"/>
+    <!-- underneath, trailing right -->
+    <line x1="1010" y1="600" x2="1330" y2="600" stroke="url(#trailRight)" stroke-width="8" opacity="0.85"/>
+    <line x1="1015" y1="640" x2="1240" y2="640" stroke="url(#trailRight)" stroke-width="5" opacity="0.6"/>
+    <!-- underneath, ahead-left -->
+    <line x1="400" y1="600" x2="150" y2="600" stroke="url(#trailLeft)" stroke-width="8" opacity="0.85"/>
+    <line x1="405" y1="640" x2="205" y2="640" stroke="url(#trailLeft)" stroke-width="5" opacity="0.6"/>
+    <!-- short streaks under the chassis -->
+    <line x1="620" y1="648" x2="410" y2="648" stroke="url(#trailLeft)" stroke-width="4" opacity="0.5"/>
+    <line x1="640" y1="648" x2="940" y2="648" stroke="url(#trailRight)" stroke-width="4" opacity="0.5"/>
+    <line x1="330" y1="560" x2="372" y2="560" stroke="#06b6d4" stroke-width="4" opacity="0.5"/>
+    <line x1="300" y1="596" x2="342" y2="596" stroke="#06b6d4" stroke-width="3" opacity="0.4"/>
+  </g>
+
+  <!-- ══ CHASSIS ══ -->
+  <line x1="415" y1="505" x2="1005" y2="505" stroke="#0b2f4a" stroke-width="8"/>
+  <line x1="415" y1="492" x2="1005" y2="492" stroke="#06b6d4" stroke-width="3" opacity="0.6"/>
+
+  <!-- ══ CARGO CONTAINER ══ -->
+  <rect x="700" y="210" width="310" height="290" rx="14" fill="url(#bodyShade)" stroke="#0b2f4a" stroke-width="10"/>
+  <line x1="700" y1="226" x2="1010" y2="226" stroke="#06b6d4" stroke-width="3" opacity="0.5"/>
+  <line x1="716" y1="210" x2="716" y2="500" stroke="#06b6d4" stroke-width="4" opacity="0.6"/>
+  <line x1="700" y1="470" x2="1010" y2="470" stroke="#0b2f4a" stroke-width="4" opacity="0.7"/>
+  <g stroke="#0b2f4a" stroke-width="4" opacity="0.8">
+    <line x1="760" y1="250" x2="760" y2="460"/>
+    <line x1="820" y1="250" x2="820" y2="460"/>
+    <line x1="880" y1="250" x2="880" y2="460"/>
+    <line x1="940" y1="250" x2="940" y2="460"/>
+  </g>
+  <!-- roof marker lights -->
+  <g fill="#06b6d4" opacity="0.9">
+    <circle cx="740" cy="204" r="5"/>
+    <circle cx="780" cy="204" r="5"/>
+    <circle cx="820" cy="204" r="5"/>
+  </g>
+
+  <!-- ══ CAB ══ -->
+  <path d="M415 505 L411 458 Q411 436 436 428 L556 414 Q600 407 612 368 L612 330 L648 300 Q678 296 690 318 L690 505 Z"
+        fill="url(#bodyShade)" stroke="#0b2f4a" stroke-width="10" stroke-linejoin="round"/>
+  <!-- front edge depth cue -->
+  <line x1="421" y1="505" x2="421" y2="462" stroke="#06b6d4" stroke-width="3" opacity="0.5"/>
+
+  <!-- windshield + side window -->
+  <polygon points="560,404 606,332 640,312 640,392" fill="#0b2f4a" opacity="0.85"/>
+  <polygon points="650,312 688,312 688,356 650,362" fill="#0b2f4a" opacity="0.8"/>
+
+  <!-- door seam + handle -->
+  <path d="M640 398 L640 502" stroke="#0b2f4a" stroke-width="4"/>
+  <line x1="652" y1="430" x2="676" y2="430" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- mirrors -->
+  <path d="M566 398 L544 384" stroke="#0b2f4a" stroke-width="6" fill="none"/>
+  <rect x="522" y="352" width="26" height="52" rx="6" fill="#0b2f4a" fill-opacity="0.1" stroke="#06b6d4" stroke-width="5"/>
+  <path d="M660 306 L676 282" stroke="#0b2f4a" stroke-width="5" fill="none"/>
+  <rect x="668" y="252" width="22" height="44" rx="6" fill="none" stroke="#06b6d4" stroke-width="4" opacity="0.8"/>
+
+  <!-- headlight cluster -->
+  <ellipse cx="470" cy="442" rx="62" ry="16" fill="#06b6d4" opacity="0.25"/>
+  <rect x="418" y="432" width="52" height="20" rx="8" fill="#22d3ee" fill-opacity="0.9" stroke="#0b2f4a" stroke-width="4"/>
+  <line x1="413" y1="466" x2="441" y2="466" stroke="#06b6d4" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- bumper + grille slats -->
+  <rect x="396" y="468" width="64" height="26" rx="8" fill="#06b6d4" fill-opacity="0.08" stroke="#0b2f4a" stroke-width="6"/>
+  <line x1="430" y1="486" x2="452" y2="486" stroke="#0b2f4a" stroke-width="3"/>
+  <line x1="430" y1="494" x2="452" y2="494" stroke="#0b2f4a" stroke-width="3"/>
+
+  <!-- fuel tank + step -->
+  <rect x="560" y="516" width="76" height="34" rx="16" fill="url(#bodyShade)" stroke="#0b2f4a" stroke-width="6"/>
+  <line x1="580" y1="516" x2="580" y2="550" stroke="#0b2f4a" stroke-width="4"/>
+  <line x1="616" y1="516" x2="616" y2="550" stroke="#0b2f4a" stroke-width="4"/>
+  <rect x="584" y="512" width="44" height="26" rx="5" fill="#06b6d4" fill-opacity="0.08" stroke="#0b2f4a" stroke-width="4"/>
+
+  <!-- cab-to-container gap -->
+  <rect x="690" y="300" width="10" height="205" fill="#0b2f4a" opacity="0.15"/>
+
+  <!-- ══ WHEEL ARCHES ══ -->
+  <g fill="none" stroke="#0b2f4a" stroke-width="8">
+    <path d="M392 505 Q470 436 548 505"/>
+    <path d="M744 505 Q810 438 876 505"/>
+    <path d="M860 505 Q925 438 990 505"/>
+  </g>
+
+  <!-- ══ WHEELS ══ -->
+  <g>
+    <!-- template wheel drawn at origin, reused via <use> -->
+    <g id="wheel">
+      <circle r="66" fill="#0b2f4a" fill-opacity="0.12" stroke="#0b2f4a" stroke-width="14"/>
+      <g stroke="#0b2f4a" stroke-width="6" stroke-linecap="round">
+        <line x1="0" y1="-48" x2="0" y2="-66"/>
+        <line x1="34" y1="-34" x2="47" y2="-47"/>
+        <line x1="48" y1="0" x2="66" y2="0"/>
+        <line x1="34" y1="34" x2="47" y2="47"/>
+        <line x1="0" y1="48" x2="0" y2="66"/>
+        <line x1="-34" y1="34" x2="-47" y2="47"/>
+        <line x1="-48" y1="0" x2="-66" y2="0"/>
+        <line x1="-34" y1="-34" x2="-47" y2="-47"/>
+      </g>
+      <circle r="38" fill="none" stroke="#06b6d4" stroke-width="7"/>
+      <circle r="12" fill="#06b6d4" fill-opacity="0.9"/>
+      <g fill="#0b2f4a">
+        <circle cx="24" cy="0" r="3.4"/>
+        <circle cx="7.4" cy="22.8" r="3.4"/>
+        <circle cx="-19.4" cy="14.1" r="3.4"/>
+        <circle cx="-19.4" cy="-14.1" r="3.4"/>
+        <circle cx="7.4" cy="-22.8" r="3.4"/>
+      </g>
+    </g>
+    <use href="#wheel" x="470" y="590"/>
+    <use href="#wheel" x="810" y="590"/>
+    <use href="#wheel" x="925" y="590"/>
+  </g>
+</svg>
