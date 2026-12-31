@@ -153,63 +153,182 @@ export async function submitDemoRequest(payload: {
   return { ok: true };
 }
 
-// ─── Sign in ─────────────────────────────────────────────────────────────────
+// ─── OTP two-step login ───────────────────────────────────────────────────────
 
-export async function signInWithSupabase(
+/** Step 1: validate password, receive OTP challenge token (no session yet). */
+export interface OtpChallengeResult {
+  ok: true;
+  otpRequired: true;
+  challenge: string;
+  emailMasked: string;
+  expiresInSeconds: number;
+  resendCooldownSeconds: number;
+  emailSent: boolean;
+  message?: string;
+}
+
+export async function loginStep1(
   email: string,
-  password: string,
-  inviteToken?: string | null
+  password: string
 ): Promise<
-  | { ok: true; user: { id: string; email: string }; membership: MembershipRecord }
-  | { ok: false; message: string; status?: number; fieldErrors?: Record<string, string[]>; formErrors?: string[] }
+  | OtpChallengeResult
+  | { ok: false; message: string; status?: number; fieldErrors?: Record<string, string[]> }
 > {
-  const { ok, data, error, status, details } = await apiFetch<{
-    ok?: boolean;
-    role?: string;
-    organisationId?: string;
-    fullName?: string;
-    requiresOrgSelection?: boolean;
-    memberships?: Array<{ organisationId: string; organisationName: string; role: string }>;
-  }>('/api/auth/login', {
+  const { ok, data, error, status, details } = await apiFetch<OtpChallengeResult>('/api/auth/login', {
     method: 'POST',
-    body: JSON.stringify({
-      email: email.trim(),
-      password,
-      inviteToken: inviteToken?.trim() || undefined,
-    }),
+    body: JSON.stringify({ email: email.trim(), password }),
   });
-
   if (!ok || !data) {
     return {
       ok: false,
       message: error ?? 'Sign-in failed.',
       status,
       fieldErrors: details?.fieldErrors,
-      formErrors: details?.formErrors,
     };
   }
-  if (data.requiresOrgSelection) {
-    // Store memberships for the UI to present an org-selector — for now surface as a message
-    return {
-      ok: false,
-      message: 'You belong to multiple organisations. Please select one to continue. (Multi-org selector coming soon.)',
-    };
+  return data;
+}
+
+/** Step 2: submit OTP code, receive session cookie on success. */
+export async function loginStep2(
+  challenge: string,
+  otp: string,
+  inviteToken?: string | null
+): Promise<
+  | { ok: true; role: UserRole; organisationId: string; organisationName: string; fullName: string }
+  | { ok: false; message: string; status?: number; attemptsRemaining?: number }
+> {
+  const { ok, data, error, status } = await apiFetch<{
+    ok: true;
+    role: string;
+    organisationId: string;
+    organisationName: string;
+    fullName: string;
+  }>('/api/auth/login/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify({ challenge, otp, inviteToken: inviteToken?.trim() || undefined }),
+  });
+  if (!ok || !data) {
+    return { ok: false, message: error ?? 'Verification failed.', status };
   }
-
-  const membership: MembershipRecord = {
-    id: '',
-    user_id: '',
-    organisation_id: data.organisationId ?? '',
-    role: (data.role as UserRole) ?? 'manager',
-    full_name: data.fullName ?? '',
-    phone: null,
-    created_at: new Date().toISOString(),
-  };
-
   return {
     ok: true,
-    user: { id: '', email: email.trim() },
-    membership,
+    role: data.role as UserRole,
+    organisationId: data.organisationId,
+    organisationName: data.organisationName,
+    fullName: data.fullName,
+  };
+}
+
+/** Resend email verification link to an unverified account.
+ * Always returns 200 to prevent email enumeration — the backend
+ * only sends if an unverified account exists for the given address. */
+export async function resendVerification(email: string): Promise<{ ok: true; message: string }> {
+  const { data, error } = await apiFetch<{ ok: boolean; message?: string }>(
+    '/api/auth/resend-verification',
+    {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim() }),
+    }
+  );
+  void error;
+  return {
+    ok: true,
+    message:
+      data?.message ??
+      'If an unverified account exists for this email, a new verification link has been sent.',
+  };
+}
+
+/** Resend an OTP using the same challenge token. */
+export async function resendOtp(challenge: string): Promise<
+  | { ok: true; emailSent: boolean; expiresInSeconds: number; resendCooldownSeconds: number; message?: string }
+  | { ok: false; message: string; status?: number; retryAfter?: number }
+> {
+  const { ok, data, error, status } = await apiFetch<{
+    ok: true;
+    emailSent: boolean;
+    expiresInSeconds: number;
+    resendCooldownSeconds: number;
+    message?: string;
+  }>('/api/auth/login/resend-otp', {
+    method: 'POST',
+    body: JSON.stringify({ challenge }),
+  });
+  if (!ok || !data) {
+    // Extract retryAfter from error body if present
+    const rA = (() => {
+      try { return (JSON.parse(error ?? '{}') as { retryAfter?: number }).retryAfter; } catch { return undefined; }
+    })();
+    return { ok: false, message: error ?? 'Could not resend code.', status, retryAfter: rA };
+  }
+  return data;
+}
+
+/** Verify email address (read-only token check). */
+export async function verifyEmailToken(token: string): Promise<
+  { valid: true; email: string } | { valid: false; reason: string }
+> {
+  const { ok, data, error } = await apiFetch<{ valid: boolean; email?: string; reason?: string }>(
+    `/api/auth/verify-email?token=${encodeURIComponent(token)}`
+  );
+  if (!ok || !data?.valid) return { valid: false, reason: data?.reason ?? error ?? 'invalid_or_expired' };
+  return { valid: true, email: data.email ?? '' };
+}
+
+/** Activate account (state-changing). */
+export async function activateEmailToken(token: string): Promise<
+  { verified: true } | { ok: false; message: string }
+> {
+  const { ok, data, error } = await apiFetch<{ verified: boolean }>(
+    '/api/auth/verify-email',
+    { method: 'POST', body: JSON.stringify({ token }) }
+  );
+  if (!ok || !data?.verified) return { ok: false, message: error ?? 'Activation failed.' };
+  return { verified: true };
+}
+
+/** Submit a new password using a reset token. */
+export async function submitPasswordReset(token: string, newPassword: string): Promise<
+  { reset: true } | { ok: false; message: string }
+> {
+  const { ok, data, error } = await apiFetch<{ reset: boolean }>(
+    '/api/auth/reset-password',
+    { method: 'POST', body: JSON.stringify({ token, newPassword }) }
+  );
+  if (!ok || !data?.reset) return { ok: false, message: error ?? 'Reset failed.' };
+  return { reset: true };
+}
+
+// ─── Sign in (legacy wrapper — still used by FmsPortal) ──────────────────────
+// The portal now uses the OTP two-step flow, but this wrapper is kept as
+// a named export so imports don't break.
+
+export async function signInWithSupabase(
+  email: string,
+  password: string,
+  _inviteToken?: string | null
+): Promise<
+  | { ok: true; user: { id: string; email: string }; membership: MembershipRecord }
+  | { ok: false; message: string; status?: number; fieldErrors?: Record<string, string[]>; formErrors?: string[] }
+> {
+  // The real login now goes through loginStep1 / loginStep2 in FmsPortal.
+  // This wrapper returns a typed shape compatible with any remaining callers.
+  const step1 = await loginStep1(email, password);
+  if (!step1.ok) {
+    return {
+      ok: false,
+      message: step1.message,
+      status: step1.status,
+      fieldErrors: step1.fieldErrors,
+    };
+  }
+  // If OTP is required (always after migration 003), the portal handles step 2.
+  // Return a sentinel so callers know the flow continues at OTP input.
+  return {
+    ok: false,
+    message: '__OTP_REQUIRED__',
+    status: 200,
   };
 }
 

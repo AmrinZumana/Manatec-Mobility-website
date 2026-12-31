@@ -10,6 +10,7 @@ import invitesRouter from './routes/invites.js';
 import orgRouter from './routes/org.js';
 import fleetRouter, { handleTyreReadingIngest, requireDeviceKey } from './routes/fleet.js';
 import publicRouter from './routes/public.js';
+import devRouter from './routes/dev.js';
 import { requireAuth } from './middleware/auth.js';
 import { sweepExpiredSessions } from './auth/sessions.js';
 
@@ -118,6 +119,8 @@ app.get('/api/roles', (_req, res) => {
 app.use('/api/auth/signup-owner', signupLimiter);
 app.use('/api/auth/resend-verification', authLimiter);
 app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/login/verify-otp', authLimiter);
+app.use('/api/auth/login/resend-otp', authLimiter);
 app.use('/api/auth/forgot-password', authLimiter);
 app.use('/api/auth/reset-password', authLimiter);
 app.use('/api/invites/accept', authLimiter);
@@ -134,6 +137,11 @@ app.use('/api/org/:orgId', requireAuth, fleetRouter);
 
 // Device ingest (separate auth — no session cookie)
 app.post('/api/ingest/tyre-reading', deviceIngestLimiter, requireDeviceKey as express.RequestHandler, handleTyreReadingIngest as express.RequestHandler);
+
+// Development-only routes — not mounted in production
+if (!isProd) {
+  app.use('/api/dev', devRouter);
+}
 
 // ─── 404 and error handlers ──────────────────────────────────────────────────
 app.use((_req, res) => {

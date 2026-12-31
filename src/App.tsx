@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import PublicSite from './components/PublicSite';
 import FmsPortal from './components/FmsPortal';
+import DashboardApp from './components/dashboard/DashboardApp';
 
-type Route = '/' | '/login';
+type Route = '/' | '/login' | '/dashboard';
 
 function getRoute(): Route {
   const path = window.location.pathname;
   if (path === '/login' || path === '/owner_login.php') return '/login';
+  if (path.startsWith('/dashboard')) return '/dashboard';
   return '/';
 }
 
@@ -24,11 +26,24 @@ export default function App() {
       window.history.pushState({}, '', next);
     }
     setRoute(next);
-    window.scrollTo({ top: 0 });
+    if (next !== '/dashboard') window.scrollTo({ top: 0 });
   };
 
+  if (route === '/dashboard') {
+    return (
+      <DashboardApp
+        onUnauthorized={() => navigate('/login')}
+      />
+    );
+  }
+
   if (route === '/login') {
-    return <FmsPortal onBackHome={() => navigate('/')} />;
+    return (
+      <FmsPortal
+        onBackHome={() => navigate('/')}
+        onAuthSuccess={() => navigate('/dashboard')}
+      />
+    );
   }
 
   return <PublicSite onOpenLogin={() => navigate('/login')} />;

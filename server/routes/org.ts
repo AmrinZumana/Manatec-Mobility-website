@@ -12,6 +12,10 @@ const ContactSchema = z.object({
   sendNotification: z.boolean().default(true),
 });
 
+const UpdateOrgSchema = z.object({
+  name: z.string().min(2).max(200),
+});
+
 // ─── GET /api/org/:orgId ──────────────────────────────────────────────────────
 router.get('/', requireAuth, requireOrgAccess, async (req: Request, res: Response) => {
   const orgId = req.sessionUser!.organisationId;
@@ -25,6 +29,127 @@ router.get('/', requireAuth, requireOrgAccess, async (req: Request, res: Respons
   );
   res.json({ ...org, memberCount: Number(counts?.members ?? 0) });
 });
+
+// ─── PATCH /api/org/:orgId ────────────────────────────────────────────────────
+router.patch('/', requireAuth, requireRole('owner'), requireOrgAccess, async (req: Request, res: Response) => {
+  const parse = UpdateOrgSchema.safeParse(req.body);
+  if (!parse.success) {
+    res.status(400).json({ error: 'Organisation name must be at least 2 characters.' });
+    return;
+  }
+  const orgId = req.sessionUser!.organisationId;
+  await getPool().query(
+    'UPDATE organisations SET name = $1 WHERE id = $2',
+    [parse.data.name.trim(), orgId]
+  );
+  res.json({ updated: true, name: parse.data.name.trim() });
+});
+
+// ─── GET /api/org/:orgId/dashboard ───────────────────────────────────────────
+router.get('/dashboard', requireAuth, requireOrgAccess, async (req: Request, res: Response) => {
+  const orgId = req.sessionUser!.organisationId;
+
+  const [vehicleStats, empCount, geoCount, alertStats, recentAlerts, typeDist, latestReadings] =
+    await Promise.all([
+      queryOne<{
+        total: string;
+        active: string;
+        inactive: string;
+        maintenance: string;
+      }>(
+        `SELECT
+           COUNT(*)::TEXT AS total,
+           COUNT(*) FILTER (WHERE COALESCE(status, 'active') = 'active')::TEXT AS active,
+           COUNT(*) FILTER (WHERE status = 'inactive')::TEXT AS inactive,
+           COUNT(*) FILTER (WHERE status = 'maintenance')::TEXT AS maintenance
+         FROM vehicles WHERE organisation_id = $1`,
+        [orgId]
+      ),
+      queryOne<{ cnt: string }>(
+        'SELECT COUNT(*)::TEXT AS cnt FROM employees WHERE organisation_id = $1',
+        [orgId]
+      ),
+      queryOne<{ cnt: string }>(
+        'SELECT COUNT(*)::TEXT AS cnt FROM geofences WHERE organisation_id = $1',
+        [orgId]
+      ),
+      queryOne<{ unack: string; vehicles_with_alerts: string }>(
+        `SELECT
+           COUNT(*) FILTER (WHERE a.acknowledged = FALSE)::TEXT AS unack,
+           COUNT(DISTINCT a.vehicle_id) FILTER (WHERE a.acknowledged = FALSE)::TEXT AS vehicles_with_alerts
+         FROM alerts a
+         JOIN vehicles v ON v.id = a.vehicle_id
+         WHERE v.organisation_id = $1`,
+        [orgId]
+      ),
+      query(
+        `SELECT a.id, a.vehicle_id, v.registration_number, a.severity, a.category, a.message,
+                a.acknowledged, a.created_at
+         FROM alerts a
+         JOIN vehicles v ON v.id = a.vehicle_id
+         WHERE v.organisation_id = $1
+         ORDER BY a.created_at DESC
+         LIMIT 6`,
+        [orgId]
+      ),
+      query<{ label: string; count: string }>(
+        `SELECT COALESCE(NULLIF(trim(vehicle_type), ''), 'Unspecified') AS label,
+                COUNT(*)::TEXT AS count
+         FROM vehicles
+         WHERE organisation_id = $1
+         GROUP BY 1
+         ORDER BY COUNT(*) DESC
+         LIMIT 8`,
+        [orgId]
+      ),
+      query(
+        `SELECT t.id, t.vehicle_id, v.registration_number, t.position,
+                t.pressure_psi, t.temperature_c, t.recorded_at
+         FROM tyre_readings t
+         JOIN vehicles v ON v.id = t.vehicle_id
+         WHERE v.organisation_id = $1
+         ORDER BY t.recorded_at DESC
+         LIMIT 6`,
+        [orgId]
+      ),
+    ]);
+
+  res.json({
+    kpis: {
+      totalVehicles: Number(vehicleStats?.total ?? 0),
+      activeVehicles: Number(vehicleStats?.active ?? 0),
+      inactiveVehicles: Number(vehicleStats?.inactive ?? 0),
+      maintenanceVehicles: Number(vehicleStats?.maintenance ?? 0),
+      vehiclesWithAlerts: Number(alertStats?.vehicles_with_alerts ?? 0),
+      unacknowledgedAlerts: Number(alertStats?.unack ?? 0),
+      totalEmployees: Number(empCount?.cnt ?? 0),
+      activeGeofences: Number(geoCount?.cnt ?? 0),
+    },
+    recentAlerts,
+    vehicleDistribution: typeDist.map((d) => ({ label: d.label, count: Number(d.count) })),
+    latestReadings,
+  });
+});
+
+// ─── GET /api/org/:orgId/invites ─────────────────────────────────────────────
+router.get(
+  '/invites',
+  requireAuth,
+  requireRole('owner'),
+  requireOrgAccess,
+  async (req: Request, res: Response) => {
+    const orgId = req.sessionUser!.organisationId;
+    const rows = await query(
+      `SELECT id, email, role, expires_at, used_at, revoked_at, created_at
+       FROM role_invites
+       WHERE organisation_id = $1
+       ORDER BY created_at DESC
+       LIMIT 50`,
+      [orgId]
+    );
+    res.json(rows);
+  }
+);
 
 // ─── GET /api/org/:orgId/members ─────────────────────────────────────────────
 router.get('/members', requireAuth, requireOrgAccess, async (req: Request, res: Response) => {

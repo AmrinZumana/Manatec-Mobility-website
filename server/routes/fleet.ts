@@ -10,7 +10,10 @@ const router = Router({ mergeParams: true });
 
 const VehicleSchema = z.object({
   registrationNumber: z.string().min(2).max(20),
-  vehicleType: z.string().max(60).optional(),
+  vehicleType: z.string().max(60).optional().nullable(),
+  make: z.string().max(80).optional().nullable(),
+  model: z.string().max(80).optional().nullable(),
+  status: z.enum(['active', 'inactive', 'maintenance']).default('active'),
   assignedEmployeeId: z.string().uuid().optional().nullable(),
 });
 
@@ -18,6 +21,19 @@ const EmployeeSchema = z.object({
   fullName: z.string().min(2).max(120),
   phone: z.string().min(6).max(30).optional().nullable(),
   email: z.string().email().optional().nullable(),
+  employeeCode: z.string().max(40).optional().nullable(),
+  designation: z.string().max(80).optional().nullable(),
+  experienceYears: z.number().min(0).max(80).optional().nullable(),
+  licenseNumber: z.string().max(60).optional().nullable(),
+});
+
+const AlertSettingsSchema = z.object({
+  minPressurePsi: z.number().min(0).max(300).nullable().optional(),
+  maxPressurePsi: z.number().min(0).max(300).nullable().optional(),
+  maxTemperatureC: z.number().min(-40).max(200).nullable().optional(),
+  minBatteryPct: z.number().min(0).max(100).nullable().optional(),
+  maxSpeedKmh: z.number().min(0).max(300).nullable().optional(),
+  enabled: z.boolean().optional(),
 });
 
 const GeofenceSchema = z.object({
@@ -44,11 +60,22 @@ function orgFilter(orgId: string) { return orgId; }
 router.get('/vehicles', requireAuth, requireOrgAccess, async (req: Request, res: Response) => {
   const orgId = orgFilter(req.sessionUser!.organisationId);
   const rows = await query(
-    `SELECT v.id, v.registration_number, v.vehicle_type,
+    `SELECT v.id, v.registration_number, v.vehicle_type, v.make, v.model,
+            COALESCE(v.status, 'active') AS status,
             v.assigned_employee_id, e.full_name AS assigned_employee_name,
+            lr.pressure_psi AS last_pressure_psi,
+            lr.temperature_c AS last_temperature_c,
+            lr.recorded_at AS last_telemetry_at,
             v.created_at, v.updated_at
      FROM vehicles v
      LEFT JOIN employees e ON e.id = v.assigned_employee_id
+     LEFT JOIN LATERAL (
+       SELECT pressure_psi, temperature_c, recorded_at
+       FROM tyre_readings tr
+       WHERE tr.vehicle_id = v.id
+       ORDER BY tr.recorded_at DESC
+       LIMIT 1
+     ) lr ON TRUE
      WHERE v.organisation_id = $1
      ORDER BY v.registration_number`,
     [orgId]
@@ -62,15 +89,31 @@ router.post('/vehicles', requireAuth, requireRole('manager'), requireOrgAccess, 
     res.status(400).json({ error: 'Validation failed.', details: parse.error.flatten() });
     return;
   }
-  const { registrationNumber, vehicleType, assignedEmployeeId } = parse.data;
+  const { registrationNumber, vehicleType, make, model, status, assignedEmployeeId } = parse.data;
   const orgId = req.sessionUser!.organisationId;
+
+  if (assignedEmployeeId) {
+    const emp = await queryOne('SELECT id FROM employees WHERE id = $1 AND organisation_id = $2', [assignedEmployeeId, orgId]);
+    if (!emp) {
+      res.status(400).json({ error: 'Assigned employee does not belong to this organisation.' });
+      return;
+    }
+  }
 
   try {
     const row = await queryOne<{ id: string }>(
-      `INSERT INTO vehicles (organisation_id, registration_number, vehicle_type, assigned_employee_id)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO vehicles (organisation_id, registration_number, vehicle_type, make, model, status, assigned_employee_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING id`,
-      [orgId, registrationNumber.trim().toUpperCase(), vehicleType?.trim() || null, assignedEmployeeId || null]
+      [
+        orgId,
+        registrationNumber.trim().toUpperCase(),
+        vehicleType?.trim() || null,
+        make?.trim() || null,
+        model?.trim() || null,
+        status,
+        assignedEmployeeId || null,
+      ]
     );
     res.status(201).json({ id: row?.id });
   } catch (err) {
@@ -92,7 +135,7 @@ router.patch('/vehicles/:vehicleId', requireAuth, requireRole('manager'), requir
   }
   const orgId = req.sessionUser!.organisationId;
   const { vehicleId } = req.params;
-  const { registrationNumber, vehicleType, assignedEmployeeId } = parse.data;
+  const { registrationNumber, vehicleType, make, model, status, assignedEmployeeId } = parse.data;
 
   const existing = await queryOne(
     'SELECT id FROM vehicles WHERE id = $1 AND organisation_id = $2',
@@ -103,11 +146,22 @@ router.patch('/vehicles/:vehicleId', requireAuth, requireRole('manager'), requir
     return;
   }
 
+  if (assignedEmployeeId) {
+    const emp = await queryOne('SELECT id FROM employees WHERE id = $1 AND organisation_id = $2', [assignedEmployeeId, orgId]);
+    if (!emp) {
+      res.status(400).json({ error: 'Assigned employee does not belong to this organisation.' });
+      return;
+    }
+  }
+
   const fields: string[] = [];
   const vals: unknown[] = [];
   let i = 1;
   if (registrationNumber !== undefined) { fields.push(`registration_number = $${i++}`); vals.push(registrationNumber.trim().toUpperCase()); }
   if (vehicleType !== undefined) { fields.push(`vehicle_type = $${i++}`); vals.push(vehicleType?.trim() || null); }
+  if (make !== undefined) { fields.push(`make = $${i++}`); vals.push(make?.trim() || null); }
+  if (model !== undefined) { fields.push(`model = $${i++}`); vals.push(model?.trim() || null); }
+  if (status !== undefined) { fields.push(`status = $${i++}`); vals.push(status); }
   if (assignedEmployeeId !== undefined) { fields.push(`assigned_employee_id = $${i++}`); vals.push(assignedEmployeeId || null); }
   if (!fields.length) { res.json({ updated: false }); return; }
 
@@ -134,8 +188,14 @@ router.delete('/vehicles/:vehicleId', requireAuth, requireRole('owner'), require
 router.get('/employees', requireAuth, requireOrgAccess, async (req: Request, res: Response) => {
   const orgId = req.sessionUser!.organisationId;
   const rows = await query(
-    `SELECT id, full_name, phone, email, created_at, updated_at
-     FROM employees WHERE organisation_id = $1 ORDER BY full_name`,
+    `SELECT e.id, e.full_name, e.phone, e.email,
+            e.employee_code, e.designation, e.experience_years, e.license_number,
+            v.id AS assigned_vehicle_id, v.registration_number AS assigned_vehicle_reg,
+            e.created_at, e.updated_at
+     FROM employees e
+     LEFT JOIN vehicles v ON v.assigned_employee_id = e.id AND v.organisation_id = e.organisation_id
+     WHERE e.organisation_id = $1
+     ORDER BY e.full_name`,
     [orgId]
   );
   res.json(rows);
@@ -147,12 +207,21 @@ router.post('/employees', requireAuth, requireRole('manager'), requireOrgAccess,
     res.status(400).json({ error: 'Validation failed.', details: parse.error.flatten() });
     return;
   }
-  const { fullName, phone, email } = parse.data;
+  const { fullName, phone, email, employeeCode, designation, experienceYears, licenseNumber } = parse.data;
   const orgId = req.sessionUser!.organisationId;
   const row = await queryOne<{ id: string }>(
-    `INSERT INTO employees (organisation_id, full_name, phone, email)
-     VALUES ($1, $2, $3, $4) RETURNING id`,
-    [orgId, fullName.trim(), phone?.trim() || null, email?.toLowerCase().trim() || null]
+    `INSERT INTO employees (organisation_id, full_name, phone, email, employee_code, designation, experience_years, license_number)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+    [
+      orgId,
+      fullName.trim(),
+      phone?.trim() || null,
+      email?.toLowerCase().trim() || null,
+      employeeCode?.trim() || null,
+      designation?.trim() || null,
+      experienceYears ?? null,
+      licenseNumber?.trim() || null,
+    ]
   );
   res.status(201).json({ id: row?.id });
 });
@@ -170,6 +239,10 @@ router.patch('/employees/:employeeId', requireAuth, requireRole('manager'), requ
   if (parse.data.fullName !== undefined) { fields.push(`full_name = $${i++}`); vals.push(parse.data.fullName.trim()); }
   if (parse.data.phone !== undefined) { fields.push(`phone = $${i++}`); vals.push(parse.data.phone?.trim() || null); }
   if (parse.data.email !== undefined) { fields.push(`email = $${i++}`); vals.push(parse.data.email?.toLowerCase().trim() || null); }
+  if (parse.data.employeeCode !== undefined) { fields.push(`employee_code = $${i++}`); vals.push(parse.data.employeeCode?.trim() || null); }
+  if (parse.data.designation !== undefined) { fields.push(`designation = $${i++}`); vals.push(parse.data.designation?.trim() || null); }
+  if (parse.data.experienceYears !== undefined) { fields.push(`experience_years = $${i++}`); vals.push(parse.data.experienceYears ?? null); }
+  if (parse.data.licenseNumber !== undefined) { fields.push(`license_number = $${i++}`); vals.push(parse.data.licenseNumber?.trim() || null); }
   if (!fields.length) { res.json({ updated: false }); return; }
 
   vals.push(employeeId, orgId);
@@ -191,18 +264,104 @@ router.delete('/employees/:employeeId', requireAuth, requireRole('owner'), requi
 
 router.get('/alerts', requireAuth, requireOrgAccess, async (req: Request, res: Response) => {
   const orgId = req.sessionUser!.organisationId;
+  const severity = typeof req.query['severity'] === 'string' ? req.query['severity'] : undefined;
+  const status = typeof req.query['status'] === 'string' ? req.query['status'] : undefined;
+
+  const conds: string[] = ['v.organisation_id = $1'];
+  const vals: unknown[] = [orgId];
+  let i = 2;
+  if (severity && ['OK', 'WARN', 'BAD'].includes(severity)) {
+    conds.push(`a.severity = $${i++}`);
+    vals.push(severity);
+  }
+  if (status === 'open') conds.push('a.acknowledged = FALSE');
+  if (status === 'acknowledged') conds.push('a.acknowledged = TRUE');
+
   const rows = await query(
     `SELECT a.id, a.vehicle_id, v.registration_number,
-            a.severity, a.message, a.acknowledged,
+            a.severity, COALESCE(a.category, 'general') AS category,
+            a.message, a.acknowledged,
             a.acknowledged_by, a.acknowledged_at, a.created_at
      FROM alerts a
      JOIN vehicles v ON v.id = a.vehicle_id
-     WHERE v.organisation_id = $1
+     WHERE ${conds.join(' AND ')}
      ORDER BY a.created_at DESC
      LIMIT 200`,
-    [orgId]
+    vals
   );
   res.json(rows);
+});
+
+// ─── VEHICLE ALERT SETTINGS ──────────────────────────────────────────────────
+
+router.get('/vehicles/:vehicleId/alert-settings', requireAuth, requireOrgAccess, async (req: Request, res: Response) => {
+  const orgId = req.sessionUser!.organisationId;
+  const { vehicleId } = req.params;
+
+  const vehicle = await queryOne('SELECT id FROM vehicles WHERE id = $1 AND organisation_id = $2', [vehicleId, orgId]);
+  if (!vehicle) { res.status(404).json({ error: 'Vehicle not found.' }); return; }
+
+  const settings = await queryOne(
+    `SELECT vehicle_id, min_pressure_psi, max_pressure_psi, max_temperature_c,
+            min_battery_pct, max_speed_kmh, enabled, updated_at
+     FROM vehicle_alert_settings
+     WHERE vehicle_id = $1 AND organisation_id = $2`,
+    [vehicleId, orgId]
+  );
+  res.json(
+    settings ?? {
+      vehicle_id: vehicleId,
+      min_pressure_psi: null,
+      max_pressure_psi: null,
+      max_temperature_c: null,
+      min_battery_pct: null,
+      max_speed_kmh: null,
+      enabled: true,
+      updated_at: null,
+    }
+  );
+});
+
+router.put('/vehicles/:vehicleId/alert-settings', requireAuth, requireRole('manager'), requireOrgAccess, async (req: Request, res: Response) => {
+  const parse = AlertSettingsSchema.safeParse(req.body);
+  if (!parse.success) {
+    res.status(400).json({ error: 'Validation failed.', details: parse.error.flatten() });
+    return;
+  }
+  const orgId = req.sessionUser!.organisationId;
+  const userId = req.sessionUser!.userId;
+  const { vehicleId } = req.params;
+
+  const vehicle = await queryOne('SELECT id FROM vehicles WHERE id = $1 AND organisation_id = $2', [vehicleId, orgId]);
+  if (!vehicle) { res.status(404).json({ error: 'Vehicle not found.' }); return; }
+
+  const d = parse.data;
+  const saved = await queryOne(
+    `INSERT INTO vehicle_alert_settings
+       (organisation_id, vehicle_id, min_pressure_psi, max_pressure_psi, max_temperature_c, min_battery_pct, max_speed_kmh, enabled, updated_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+     ON CONFLICT (vehicle_id) DO UPDATE SET
+       min_pressure_psi = EXCLUDED.min_pressure_psi,
+       max_pressure_psi = EXCLUDED.max_pressure_psi,
+       max_temperature_c = EXCLUDED.max_temperature_c,
+       min_battery_pct = EXCLUDED.min_battery_pct,
+       max_speed_kmh = EXCLUDED.max_speed_kmh,
+       enabled = EXCLUDED.enabled,
+       updated_by = EXCLUDED.updated_by
+     RETURNING vehicle_id, min_pressure_psi, max_pressure_psi, max_temperature_c, min_battery_pct, max_speed_kmh, enabled, updated_at`,
+    [
+      orgId,
+      vehicleId,
+      d.minPressurePsi ?? null,
+      d.maxPressurePsi ?? null,
+      d.maxTemperatureC ?? null,
+      d.minBatteryPct ?? null,
+      d.maxSpeedKmh ?? null,
+      d.enabled ?? true,
+      userId,
+    ]
+  );
+  res.json({ ok: true, settings: saved });
 });
 
 router.patch('/alerts/:alertId/acknowledge', requireAuth, requireRole('manager'), requireOrgAccess, async (req: Request, res: Response) => {

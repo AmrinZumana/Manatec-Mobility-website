@@ -5,6 +5,7 @@ import {
   KeyRound,
   Lock,
   Plus,
+  RefreshCw,
   Trash2,
   UserPlus,
   Users,
@@ -17,18 +18,28 @@ import { BRAND } from '../data/content';
 import {
   completePendingInviteAcceptance,
   completePendingOwnerOnboarding,
+  loginStep1,
+  loginStep2,
+  resendOtp,
+  resendVerification,
+  verifyEmailToken,
+  activateEmailToken,
+  submitPasswordReset,
   requestPasswordReset,
-  signInWithSupabase,
   signUpInvitedWithSupabase,
   signUpOwnerWithSupabase,
   supabase,
+  type OtpChallengeResult,
 } from '../lib/api';
+
+import { OtpInput } from './dashboard/DashboardPrimitives';
 
 interface FmsPortalProps {
   onBackHome: () => void;
+  onAuthSuccess?: () => void;
 }
 
-type AuthMode = 'signin' | 'signup' | 'forgot';
+type AuthMode = 'signin' | 'signup' | 'forgot' | 'otp' | 'verify' | 'reset';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[0-9+\-\s()]{10,15}$/;
@@ -73,7 +84,7 @@ interface ManagerContact {
   notify: boolean;
 }
 
-export default function FmsPortal({ onBackHome }: FmsPortalProps) {
+export default function FmsPortal({ onBackHome, onAuthSuccess }: FmsPortalProps) {
   const [isDark, setIsDark] = useState(() =>
     typeof window !== 'undefined' ? document.documentElement.classList.contains('dark') : true
   );
@@ -106,6 +117,70 @@ export default function FmsPortal({ onBackHome }: FmsPortalProps) {
     setter: Dispatch<SetStateAction<Record<string, string>>>,
     key: string
   ) => setter((prev) => ({ ...prev, [key]: '' }));
+
+  // ─── OTP state ───────────────────────────────────────────────────────────
+  const [otpChallenge, setOtpChallenge] = useState<OtpChallengeResult | null>(null);
+  const [otpValue, setOtpValue] = useState('');
+  const [otpCountdown, setOtpCountdown] = useState(0);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [verifyToken, setVerifyToken] = useState('');
+  const [verifyEmail, setVerifyEmail] = useState('');
+  const [verifyActivating, setVerifyActivating] = useState(false);
+  const [resetToken, setResetToken] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  // Shows "Resend verification email" link after a 401 unverified-account error
+  const [showResendVerify, setShowResendVerify] = useState(false);
+  const [resendingVerify, setResendingVerify] = useState(false);
+
+  // Read URL params on mount for verify/reset flows
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const vt = params.get('verify')?.trim();
+    const rt = params.get('reset')?.trim();
+    if (vt) {
+      setVerifyToken(vt);
+      setMode('verify');
+      // Clean URL
+      const url = new URL(window.location.href);
+      url.searchParams.delete('verify');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      // Validate the token
+      verifyEmailToken(vt).then((res) => {
+        if (res.valid) {
+          setVerifyEmail(res.email);
+          setStatus('info', `Confirm your email address: ${res.email}`);
+        } else {
+          setStatus('error', 'This verification link is invalid or has expired. Request a new one below.');
+        }
+      });
+    } else if (rt) {
+      setResetToken(rt);
+      setMode('reset');
+      const url = new URL(window.location.href);
+      url.searchParams.delete('reset');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // OTP expiry countdown ticker
+  useEffect(() => {
+    if (!otpChallenge || mode !== 'otp') return;
+    const end = Date.now() + otpChallenge.expiresInSeconds * 1000;
+    const tick = () => setOtpCountdown(Math.max(0, Math.round((end - Date.now()) / 1000)));
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [otpChallenge, mode]);
+
+  // Resend cooldown ticker
+  useEffect(() => {
+    if (!resendCooldown) return;
+    const id = window.setInterval(() => setResendCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => window.clearInterval(id);
+  }, [resendCooldown]);
 
   // Manager Contact Modal state (restored exactly as in previous implementation)
   const [managerModalOpen, setManagerModalOpen] = useState(false);
@@ -216,6 +291,7 @@ export default function FmsPortal({ onBackHome }: FmsPortalProps) {
     setSignupErrors({});
     setForgotError('');
     setManagerDraftErrors({});
+    setShowResendVerify(false);
   };
 
   const handleSignIn = async (e: FormEvent) => {
@@ -235,19 +311,27 @@ export default function FmsPortal({ onBackHome }: FmsPortalProps) {
     }
 
     setSubmitting(true);
+    setShowResendVerify(false);
     try {
-      const res = await signInWithSupabase(loginForm.email, loginForm.password, inviteToken);
+      const res = await loginStep1(loginForm.email, loginForm.password);
       if (!res.ok) {
         const mapped: Record<string, string> = {};
-        for (const [key, msgs] of Object.entries(res.fieldErrors ?? {})) {
+        for (const [key, msgs] of Object.entries((res as { fieldErrors?: Record<string, string[]> }).fieldErrors ?? {})) {
           if (key === 'email' || key === 'password') mapped[key] = backendFieldMessage(key, msgs);
         }
         if (Object.keys(mapped).length) setLoginErrors(mapped);
 
         let formMessage: string;
-        switch (res.status) {
+        const st = (res as { status?: number }).status;
+        switch (st) {
           case 401:
             formMessage = res.message || 'Invalid email or password, or account not yet verified.';
+            // Surface the resend-verification link whenever a 401 arrives — the
+            // server returns the same message for wrong password AND unverified
+            // account (intentionally vague), so we show the link in both cases.
+            // For verified users with wrong passwords the button is harmless:
+            // the backend will silently no-op because the account is already active.
+            setShowResendVerify(true);
             break;
           case 403:
             formMessage = res.message || 'Access denied. Only authorised Owner or activated Manager accounts may sign in.';
@@ -266,18 +350,139 @@ export default function FmsPortal({ onBackHome }: FmsPortalProps) {
         setStatus('error', formMessage);
         return;
       }
-      const actualRole = res.membership?.role;
-      if (actualRole !== 'owner' && actualRole !== 'manager') {
-        setStatus(
-          'error',
-          'Access denied. Only authorised Owner or activated Manager accounts may sign in to this portal.'
-        );
+      // Step 1 succeeded — OTP sent; switch to OTP entry screen
+      setOtpChallenge(res);
+      setOtpValue('');
+      setResendCooldown(res.resendCooldownSeconds ?? 30);
+      setNotice('');
+      setMode('otp');
+      if (!res.emailSent) {
+        setStatus('info', res.message || 'Verification code generated. Email delivery may be delayed — check the server console in development.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    const email = loginForm.email.trim();
+    if (!email || resendingVerify) return;
+    setResendingVerify(true);
+    try {
+      const res = await resendVerification(email);
+      setShowResendVerify(false);
+      setStatus('success', res.message);
+    } finally {
+      setResendingVerify(false);
+    }
+  };
+
+  const handleOtpVerify = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!otpChallenge || otpValue.length !== 6) {
+      setStatus('error', 'Enter the 6-digit code sent to your email.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await loginStep2(otpChallenge.challenge, otpValue, inviteToken);
+      if (!res.ok) {
+        const st = (res as { status?: number }).status;
+        switch (st) {
+          case 429:
+            setStatus('error', res.message || 'Too many incorrect attempts. Please sign in again to get a new code.');
+            setOtpValue('');
+            break;
+          case 401:
+            if (res.message?.includes('expired')) {
+              setStatus('error', 'The code has expired. Click "Resend code" to get a new one.');
+            } else {
+              setStatus('error', res.message || 'Incorrect code. Please check and try again.');
+            }
+            setOtpValue('');
+            break;
+          default:
+            setStatus('error', res.message || 'Verification failed. Please try again.');
+            setOtpValue('');
+        }
         return;
       }
+      // Session cookie is set — navigate to dashboard
+      setStatus('success', `Signed in as ${res.role.toUpperCase()}. Redirecting…`);
+      window.setTimeout(() => onAuthSuccess?.(), 400);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleOtpResend = async () => {
+    if (!otpChallenge || resendCooldown > 0 || submitting) return;
+    setSubmitting(true);
+    try {
+      const res = await resendOtp(otpChallenge.challenge);
+      if (!res.ok) {
+        const st = (res as { status?: number }).status;
+        if (st === 429) {
+          const retry = (res as { retryAfter?: number }).retryAfter;
+          if (retry) setResendCooldown(retry);
+          setStatus('error', res.message || 'Please wait before requesting a new code.');
+        } else {
+          setStatus('error', res.message || 'Could not resend code. Please sign in again.');
+        }
+        return;
+      }
+      setResendCooldown(res.resendCooldownSeconds ?? 30);
+      setOtpValue('');
       setStatus(
-        'success',
-        `Signed in successfully. Database-verified role: ${actualRole.toUpperCase()}.`
+        res.emailSent ? 'success' : 'info',
+        res.emailSent
+          ? 'A new code has been sent to your email.'
+          : (res.message || 'Code regenerated. Email delivery may be delayed — check the server console in development.')
       );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVerifyEmail = async () => {
+    if (!verifyToken || verifyActivating) return;
+    setVerifyActivating(true);
+    try {
+      const res = await activateEmailToken(verifyToken);
+      if ('ok' in res && !res.ok) {
+        setStatus('error', res.message || 'Activation failed. The link may have already been used.');
+        return;
+      }
+      setStatus('success', 'Email verified! Your account is now active. You can sign in below.');
+      setVerifyToken('');
+      window.setTimeout(() => switchMode('signin'), 1800);
+    } finally {
+      setVerifyActivating(false);
+    }
+  };
+
+  const handlePasswordReset = async (e: FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 8) {
+      setStatus('error', 'Password must be at least 8 characters.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setStatus('error', 'Passwords do not match.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await submitPasswordReset(resetToken, newPassword);
+      if ('ok' in res && !res.ok) {
+        setStatus('error', res.message || 'Reset failed. The link may have expired.');
+        return;
+      }
+      setStatus('success', 'Password updated. You can now sign in with your new password.');
+      setResetToken('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      window.setTimeout(() => switchMode('signin'), 2000);
     } finally {
       setSubmitting(false);
     }
@@ -529,16 +734,28 @@ export default function FmsPortal({ onBackHome }: FmsPortalProps) {
             <h1 className="text-2xl font-bold tracking-tight text-[#0f172a] dark:text-white">
               {mode === 'signin'
                 ? 'Login'
-                : mode === 'forgot'
-                  ? 'Reset Password'
-                  : 'Create Account'}
+                : mode === 'otp'
+                  ? 'Verification Code'
+                  : mode === 'forgot'
+                    ? 'Reset Password'
+                    : mode === 'verify'
+                      ? 'Verify Your Email'
+                      : mode === 'reset'
+                        ? 'New Password'
+                        : 'Create Account'}
             </h1>
             <p className="mt-1.5 text-sm text-[#475569] dark:text-[#94a3b8]">
               {mode === 'signin'
                 ? 'Sign in to access your Manatec Mobility FMS workspace.'
-                : mode === 'forgot'
-                  ? 'Enter your registered email address to receive a password recovery link.'
-                  : 'Register your owner account and optional manager contact details.'}
+                : mode === 'otp'
+                  ? `Enter the 6-digit code sent to ${otpChallenge?.emailMasked ?? 'your email'}.`
+                  : mode === 'forgot'
+                    ? 'Enter your registered email address to receive a password recovery link.'
+                    : mode === 'verify'
+                      ? 'Click the button below to activate your account.'
+                      : mode === 'reset'
+                        ? 'Choose a new password for your account.'
+                        : 'Register your owner account and optional manager contact details.'}
             </p>
           </div>
 
@@ -546,6 +763,140 @@ export default function FmsPortal({ onBackHome }: FmsPortalProps) {
             <div role="status" className={`mb-5 rounded-xl border p-3 text-xs leading-relaxed ${noticeClasses}`}>
               {notice}
             </div>
+          )}
+
+          {/* ─── OTP verification screen ─────────────────────────── */}
+          {mode === 'otp' && (
+            <form onSubmit={handleOtpVerify} className="space-y-6">
+              <OtpInput value={otpValue} onChange={setOtpValue} disabled={submitting} />
+
+              {otpCountdown > 0 && (
+                <p className="text-center text-xs text-[#475569] dark:text-[#94a3b8]">
+                  Code expires in <span className="font-semibold tabular-nums">{otpCountdown}s</span>
+                </p>
+              )}
+
+              <SpecularButton
+                type="submit"
+                size="md"
+                radius={12}
+                tint={isDark ? '#06b6d4' : '#0284c7'}
+                tintOpacity={isDark ? 0.28 : 0.94}
+                textColor="#ffffff"
+                lineColor="#67e8f9"
+                baseColor={isDark ? '#155e75' : '#0369a1'}
+                className="w-full font-bold"
+                disabled={submitting || otpValue.length !== 6}
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>{submitting ? 'Verifying…' : 'Verify & Sign In'}</span>
+              </SpecularButton>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button
+                  type="button"
+                  disabled={resendCooldown > 0 || submitting}
+                  onClick={handleOtpResend}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0e7490] underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#67e8f9]"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  <span>
+                    {resendCooldown > 0 ? `Resend code (${resendCooldown}s)` : 'Resend code'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setOtpChallenge(null); setOtpValue(''); switchMode('signin'); }}
+                  className="cursor-pointer text-xs font-semibold text-[#475569] underline-offset-4 hover:underline dark:text-[#94a3b8]"
+                >
+                  ← Back to sign in
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* ─── Email verify confirmation screen ────────────────── */}
+          {mode === 'verify' && (
+            <div className="space-y-5">
+              {verifyEmail && (
+                <div className="rounded-xl bg-[#06b6d4]/10 px-4 py-3 text-center text-sm font-medium text-[#0e4f66] dark:text-[#cffafe]">
+                  {verifyEmail}
+                </div>
+              )}
+              <button
+                type="button"
+                disabled={verifyActivating || !verifyToken}
+                onClick={handleVerifyEmail}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#06b6d4] py-2.5 text-sm font-bold text-[#081018] transition hover:bg-[#22d3ee] disabled:opacity-60"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>{verifyActivating ? 'Activating…' : 'Confirm Email & Activate Account'}</span>
+              </button>
+              <p className="text-center text-xs text-[#475569] dark:text-[#94a3b8]">
+                Already verified?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('signin')}
+                  className="cursor-pointer font-semibold text-[#0e7490] underline-offset-4 hover:underline dark:text-[#67e8f9]"
+                >
+                  Sign in
+                </button>
+              </p>
+            </div>
+          )}
+
+          {/* ─── Password reset form ──────────────────────────────── */}
+          {mode === 'reset' && (
+            <form onSubmit={handlePasswordReset} className="space-y-4">
+              <div>
+                <label htmlFor="reset-new-password" className="mb-1.5 block text-xs font-semibold">
+                  New Password
+                </label>
+                <input
+                  id="reset-new-password"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Min. 8 characters"
+                  className={loginInputCls}
+                />
+              </div>
+              <div>
+                <label htmlFor="reset-confirm-password" className="mb-1.5 block text-xs font-semibold">
+                  Confirm New Password
+                </label>
+                <input
+                  id="reset-confirm-password"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="Re-enter new password"
+                  className={loginInputCls}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#06b6d4] py-2.5 text-sm font-bold text-[#081018] transition hover:bg-[#22d3ee] disabled:opacity-60"
+              >
+                <KeyRound className="h-4 w-4" />
+                <span>{submitting ? 'Saving…' : 'Set New Password'}</span>
+              </button>
+              <p className="text-center text-xs text-[#475569] dark:text-[#94a3b8]">
+                <button
+                  type="button"
+                  onClick={() => switchMode('signin')}
+                  className="cursor-pointer font-semibold text-[#0e7490] underline-offset-4 hover:underline dark:text-[#67e8f9]"
+                >
+                  Back to sign in
+                </button>
+              </p>
+            </form>
           )}
 
           {mode === 'signin' && (
@@ -649,6 +1000,20 @@ export default function FmsPortal({ onBackHome }: FmsPortalProps) {
                   Sign up
                 </button>
               </p>
+
+              {showResendVerify && (
+                <p className="rounded-xl border border-amber-400/50 bg-amber-50/80 px-3.5 py-3 text-xs leading-relaxed text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200">
+                  If your account has not been verified yet, click below and we will send a new verification link to <strong>{loginForm.email.trim() || 'your email address'}</strong>.{' '}
+                  <button
+                    type="button"
+                    disabled={resendingVerify || !EMAIL_RE.test(loginForm.email.trim())}
+                    onClick={handleResendVerification}
+                    className="cursor-pointer font-semibold underline underline-offset-2 hover:no-underline disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {resendingVerify ? 'Sending…' : 'Resend verification email'}
+                  </button>
+                </p>
+              )}
             </form>
           )}
 
